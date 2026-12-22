@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>データ・スタリオン 〜配合モデル化と出馬表予測レース〜</title>
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="ds-hud">
+        <div class="ds-stat"><span>牧場資金</span><strong id="hud-fund">500万</strong></div>
+        <div class="ds-stat"><span>相関係数 r</span><strong id="hud-r">-0.88</strong></div>
+        <div class="ds-stat"><span>勝利数</span><strong id="hud-wins">0/1</strong></div>
+        <div class="ds-tools">
+            <button type="button" class="ds-btn" onclick="toraModal.open()">📘 虎の巻</button>
+            <button type="button" id="btn-audio" class="ds-btn" onclick="toggleAudio()">🔇 OFF</button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <section id="screen-title" class="screen active">
+            <div class="ds-box">
+                <div class="ds-sub">情報I・第6章 // CORRELATION, REGRESSION &amp; MODELING DERBY</div>
+                <h1>データ・スタリオン 〜配合モデル化と出馬表予測レース〜</h1>
+                <div class="hero-banner-wrap"><img src="./hero_banner.jpg" alt="データ・スタリオン 看板イラスト" class="hero-banner-img"></div>
+                <p class="ds-lead">散布図の回帰直線・外れ値の影響・残差と外挿の罠を見極め、新聞紙風の出馬表から本命馬を選んで芝コースを爆走しよう！</p>
+                <div class="ds-mutter"><strong>拒否柴ジョッキー：</strong>「走るのも配合計算もできれば拒否したいワン…でもデータ予測で1着獲って芝生で昼寝するワン…」</div>
+                <div class="ds-actions">
+                    <button type="button" id="btn-start" class="ds-btn primary ds-pulse" onclick="startApp()">▶ 牧場ラボへ出走！</button>
+                    <button type="button" class="ds-btn" onclick="toraModal.open()">📘 虎の巻（図解）</button>
+                    <button type="button" class="ds-btn" onclick="startAtStage(4)">📝 共通テスト演習(6問)</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-play" class="screen">
+            <nav class="st-tabs" aria-label="牧場メニュー">
+                <button type="button" class="st-tab active" data-st="1" onclick="switchStage(1)">1. 散布図＆外れ値</button>
+                <button type="button" class="st-tab" data-st="2" onclick="switchStage(2)">2. 回帰予測＆残差</button>
+                <button type="button" class="st-tab" data-st="3" onclick="switchStage(3)">3. 出馬表＆レース</button>
+                <button type="button" class="st-tab" data-st="4" onclick="switchStage(4)">4. 共テ演習(6問)</button>
+            </nav>
+
+            <!-- S1: 散布図 & 外れ値トグル -->
+            <div id="stage-1" class="stage-pane active">
+                <div class="ds-box">
+                    <div class="stage-head">
+                        <h2>📈 S1：配合＆散布図ラボ（最小二乗法と外れ値）</h2>
+                        <span class="st-badge" id="badge-s1">未クリア</span>
+                    </div>
+                    <canvas id="scatter-cv" width="540" height="220"></canvas>
+                    <div class="ds-actions" style="margin:8px 0;">
+                        <button type="button" id="btn-toggle-ol" class="ds-btn primary" onclick="toggleOutlier()">⚠️ 外れ値データ（転倒馬）を含める</button>
+                    </div>
+                    <div class="eq-strip" id="eq-strip">回帰直線：y = -0.25x + 75.0 / 相関係数 r = -0.92（強い負の相関）</div>
+                    <div id="s1-check" class="chk-card"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="ds-btn primary" onclick="switchStage(2)">次へ：S2 回帰予測＆残差 ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S2: 回帰式代入予測 & 残差・外挿 -->
+            <div id="stage-2" class="stage-pane">
+                <div class="ds-box">
+                    <div class="stage-head">
+                        <h2>🧮 S2：回帰式代入予測 ＆ 残差・外挿の注意点</h2>
+                        <span class="st-badge" id="badge-s2">未クリア</span>
+                    </div>
+                    <div class="paper-card">
+                        <strong>公式モデル：</strong><code>y = -0.25x + 75.0</code>（<code>x</code>＝調教時間［h］、<code>y</code>＝予測走破タイム［秒］、作成範囲 <code>10 ≦ x ≦ 40</code>）
+                        <div class="slider-row">
+                            <label for="x-slider">調教時間 x = <strong id="x-val">20</strong> h → 予測タイム y = <strong id="y-pred">70.0</strong> 秒</label>
+                            <input id="x-slider" type="range" min="10" max="60" step="2" value="20" oninput="updatePred()">
+                        </div>
+                        <div id="extrap-warn" class="extrap-warn" style="display:none;">⚠️ <strong>外挿警告！</strong>作成範囲（10〜40h）を大きく外れた領域では予測精度が大きく落ちます！</div>
+                    </div>
+                    <div id="s2-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="ds-btn" onclick="switchStage(1)">◀ S1</button>
+                        <button type="button" class="ds-btn primary" onclick="switchStage(3)">次へ：S3 出馬表＆レース ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S3: 新聞紙風・出馬表 & 横スクロール白熱レース実況 -->
+            <div id="stage-3" class="stage-pane">
+                <div class="ds-box">
+                    <div class="stage-head">
+                        <h2>🏇 S3：虚無スポーツ出馬表 ＆ 芝コース予測レース</h2>
+                        <span class="st-badge" id="badge-s3">未出走</span>
+                    </div>
+                    <div class="paper-wrap">
+                        <table class="race-tbl">
+                            <thead><tr><th>枠</th><th>予想</th><th>競走キャラ名</th><th>予測タイム</th><th>オッズ</th><th>本命</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="waku w1">1</span></td><td><strong>◎</strong></td><td>拒否柴ダービー</td><td>65.0秒</td><td>1.8倍</td><td><button type="button" class="ds-btn mini" onclick="pickHorse(0)">◎選択</button></td></tr>
+                                <tr><td><span class="waku w2">2</span></td><td><strong>○</strong></td><td>チルペンギン号</td><td>67.2秒</td><td>3.4倍</td><td><button type="button" class="ds-btn mini" onclick="pickHorse(1)">○選択</button></td></tr>
+                                <tr><td><span class="waku w3">3</span></td><td><strong>▲</strong></td><td>たこ焼きスプリント</td><td>68.5秒</td><td>6.2倍</td><td><button type="button" class="ds-btn mini" onclick="pickHorse(2)">▲選択</button></td></tr>
+                                <tr><td><span class="waku w4">4</span></td><td><strong>△</strong></td><td>虚無ちくわオー</td><td>70.1秒</td><td>12.0倍</td><td><button type="button" class="ds-btn mini" onclick="pickHorse(3)">△選択</button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <canvas id="race-cv" width="560" height="160"></canvas>
+                    <div class="ds-actions" style="margin:8px 0;">
+                        <button type="button" id="btn-gate-open" class="ds-btn primary" onclick="startRace()">🏁 ゲートオープン！（発走）</button>
+                        <span id="race-msg" class="race-msg">本命馬を選んでゲートオープンを押そうワン！</span>
+                    </div>
+                    <div id="s3-check" class="chk-card"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="ds-btn" onclick="switchStage(2)">◀ S2</button>
+                        <button type="button" class="ds-btn primary" onclick="switchStage(4)">次へ：S4 共テ演習(6問) ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S4: 共通テスト実戦演習(6問) -->
+            <div id="stage-4" class="stage-pane">
+                <div class="ds-box">
+                    <div class="stage-head">
+                        <h2>📝 S4：共通テスト実戦演習（全6問・図解＆絞込ガイド）</h2>
+                        <span class="st-badge" id="badge-s4">0 / 6 問</span>
+                    </div>
+                    <p class="ds-lead">全6問すべて中立SVG図解付き・<code>💡 絞込ガイド</code>（誤答2択カット＆理由）対応！右下の電卓も活用しよう。</p>
+                    <div id="quiz-list"></div>
+                    <div class="ds-actions" style="margin-top:12px;">
+                        <button type="button" id="btn-finish-game" class="ds-btn primary" onclick="showClear()">🏆 表彰式＆あいことば</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-clear" class="screen">
+            <div class="ds-box">
+                <h2>🏆 DATA STALLION DERBY CHAMPION!!</h2>
+                <div class="hero-banner-wrap clear-banner"><img src="./hero_banner.jpg" alt="データ・スタリオン クリア記念バナー" class="hero-banner-img"></div>
+                <div class="clear-stats">
+                    <div class="c-stat"><span>牧場資金</span><strong id="clear-fund">500万</strong></div>
+                    <div class="c-stat"><span>レース勝利</span><strong id="clear-wins">0/1</strong></div>
+                    <div class="c-stat"><span>共テ演習</span><strong id="clear-quiz">0/6</strong></div>
+                </div>
+                <div class="ds-mutter"><strong>拒否柴ジョッキー：</strong>「GI制覇したワン…人参より今すぐ芝生の端っこで14時間爆睡したいワン…」</div>
+                <div id="passcode-slot"></div>
+                <div class="ds-actions" style="margin-top:12px;">
+                    <button type="button" class="ds-btn primary" onclick="switchStage(4); showScreen('screen-play');">📝 演習を見直す</button>
+                    <button type="button" class="ds-btn" onclick="restartApp()">🔁 タイトルへ戻る</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>window.LEGO_ENHANCE_CFG = {"bgmTheme":"hero","guides":{"stage-1":{"text":"外れ値ボタンを切り替えて、散布図の回帰直線と相関係数 r の変化を観察しよう！","target":"#btn-toggle-ol"},"stage-2":{"text":"スライダーで調教時間 x を動かして予測タイムと外挿警告を確認しよう！","target":"#x-slider"},"stage-3":{"text":"出馬表から本命馬を選んで「🏁 ゲートオープン！」で芝レース実況を見よう！","target":"#btn-gate-open"},"stage-4":{"text":"図解付き6問に挑戦！右下の「電卓」で回帰式の代入計算もサクッとできるよ！","target":"#quiz-list"}}};</script>
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-pixel-world.js"></script>
+    <script src="./lego-calc.js"></script>
+    <script src="./lego-ninjutsu.js"></script>
+    <script src="./main.js"></script>
+    <script src="./lego-review.js"></script>
+</body>
+</html>
