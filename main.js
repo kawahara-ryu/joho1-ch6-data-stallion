@@ -191,7 +191,23 @@ const quizDataRaw = [
     {
         title: 'Q1. 最小二乗法の定義（2025第2回共テ模試型）',
         text: '図のように散布図に引く「回帰直線」を最小二乗法で求める正しい基準はどれか。',
-        svg: '<svg viewBox="0 0 380 56" width="100%" style="max-width:380px;"><line x1="40" y1="44" x2="340" y2="14" stroke="#FACC15" stroke-width="2"/><circle cx="100" cy="24" r="4" fill="#38BDF8"/><line x1="100" y1="24" x2="100" y2="38" stroke="#FB7185" stroke-width="2" stroke-dasharray="3 2"/><circle cx="240" cy="36" r="4" fill="#38BDF8"/><line x1="240" y1="36" x2="240" y2="24" stroke="#FB7185" stroke-width="2" stroke-dasharray="3 2"/><text x="190" y="52" fill="#FDA4AF" font-size="9" text-anchor="middle">各点の縦の差（残差 d）</text></svg>',
+        guideHint: '「最小二乗法」という名前のとおり、残差の二乗和を「最小」にする直線だよ！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図1：回帰直線と各点の「縦の残差」</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 118" role="img" aria-label="回帰直線と各点の縦の残差図">
+                <rect x="0" y="0" width="560" height="118" rx="6" fill="#0B152B"/>
+                <line x1="60" y1="92" x2="500" y2="24" stroke="#FACC15" stroke-width="2.6"/>
+                <circle cx="140" cy="46" r="6" fill="#38BDF8"/><line x1="140" y1="46" x2="140" y2="80" stroke="#FB7185" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <circle cx="260" cy="78" r="6" fill="#38BDF8"/><line x1="260" y1="78" x2="260" y2="61" stroke="#FB7185" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <circle cx="380" cy="24" r="6" fill="#38BDF8"/><line x1="380" y1="24" x2="380" y2="43" stroke="#FB7185" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="164" y="64" fill="#FDA4AF" font-size="10.5" font-weight="bold">残差 d₁</text>
+                <text x="278" y="75" fill="#FDA4AF" font-size="10.5" font-weight="bold">残差 d₂</text>
+                <text x="398" y="36" fill="#FDA4AF" font-size="10.5" font-weight="bold">残差 d₃</text>
+                <text x="280" y="108" fill="#FEF08A" font-size="11" font-weight="bold" text-anchor="middle">各点の縦のズレ（残差）を二乗して足した合計をどうする直線？</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['全点の縦の残差を最大化する', '各点の残差の二乗和を最小に', '最大値と最小値のみを結ぶ線', '点が一列に並ぶよう点を削除'],
         ans: 1, exp: '最小二乗法は、各点と直線の縦の差（残差）の二乗の総和が最小になる直線を求める方法です。',
         elimReasons: {
@@ -203,7 +219,17 @@ const quizDataRaw = [
     {
         title: 'Q2. 相関係数と回帰直線の傾き（2025第2回共テ模試型）',
         text: '図のように右下がりの回帰直線が得られたとき、相関係数 <code>r</code> について正しいものはどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><line x1="40" y1="12" x2="340" y2="44" stroke="#38BDF8" stroke-width="2.5"/><text x="190" y="20" fill="#FEF08A" font-size="10" text-anchor="middle">回帰直線 y = ax + b (傾き a &lt; 0)</text></svg>',
+        guideHint: '傾き a と相関係数 r の符号（プラス・マイナス）は必ず一致するよ！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表2：回帰直線の傾き a と相関係数 r の符号関係</div>
+        <table class="mock-tbl">
+            <thead><tr><th>散布図の傾向</th><th>傾き a</th><th>相関係数 r の符号</th></tr></thead>
+            <tbody>
+                <tr><td>右上がり</td><td>正（a &gt; 0）</td><td>正（r &gt; 0）</td></tr>
+                <tr><td>右下がり（今回）</td><td>負（a &lt; 0）</td><td class="q-blank" data-reveal="負（r < 0）">［ ？ ］</td></tr>
+            </tbody>
+        </table>
+    </div>`,
         opts: ['必ず正の値（r &gt; 0）になる', '傾きと同じ負（r &lt; 0）です', '必ずゼロ（r = 0）と等しい', '因果関係が100%確定できる'],
         ans: 1, exp: '標準偏差は常に正のため、相関係数 r の符号と回帰直線の傾き a の符号は必ず一致します。',
         elimReasons: {
@@ -215,7 +241,15 @@ const quizDataRaw = [
     {
         title: 'Q3. 回帰式への代入予測（2025プレ模試型）',
         text: '図の回帰式 <code>y = 2x + 150</code> において、予想気温 <code>x = 30</code> のときの予測値 <code>y</code> はいくつか。',
-        svg: '<svg viewBox="0 0 380 52" width="100%" style="max-width:380px;"><text x="190" y="30" fill="#FEF08A" font-size="12" font-family="Consolas" text-anchor="middle">y = 2 × 30 + 150 = [ ? ]</text></svg>',
+        guideHint: '掛け算（2 × 30 = 60）を先に計算して、最後に 150 を足し算しよう！',
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📋 表3：表計算シート風・回帰式 <code>y = 2x + 150</code> 代入ワーク</div>
+        <div style="background:#0F172A;border:1px solid #334155;border-radius:6px 6px 0 0;padding:3px 8px;font-family:Consolas,monospace;font-size:0.74rem;color:#7DD3FC;border-bottom:none;">fx&nbsp;|&nbsp;= 2 * A2 + 150</div>
+        <table class="mock-tbl" style="margin-top:0;">
+            <thead><tr><th style="width:28px;"></th><th>A：予想気温 x</th><th>B：2 * x</th><th>C：+ 150</th><th>D：予測値 y</th></tr></thead>
+            <tbody><tr><th>2</th><td>30</td><td>60</td><td>+ 150</td><td class="q-blank" data-reveal="210" data-focus="1">［ ？ ］</td></tr></tbody>
+        </table>
+    </div>`,
         opts: ['180', '200', '210', '240'],
         ans: 2, exp: '2 × 30 + 150 = 60 + 150 = 210 です。右下の電卓でも即検算できます。',
         elimReasons: {
@@ -227,7 +261,32 @@ const quizDataRaw = [
     {
         title: 'Q4. 外れ値の影響（2025プレ模試型）',
         text: '図のように1点だけ極端に離れた外れ値が混入した場合の注意点として正しいものはどれか。',
-        svg: '<svg viewBox="0 0 380 52" width="100%" style="max-width:380px;"><circle cx="80" cy="36" r="4" fill="#38BDF8"/><circle cx="110" cy="32" r="4" fill="#38BDF8"/><circle cx="140" cy="28" r="4" fill="#38BDF8"/><circle cx="320" cy="14" r="7" fill="#EF4444"/><text x="320" y="32" fill="#FCA5A5" font-size="9" text-anchor="middle">外れ値</text></svg>',
+        guideHint: '相関係数・平均値・回帰直線はいずれも外れ値の影響を強く受けるよ！',
+        miniLab: { type: 'outlier' },
+        conceptCard: {
+            img: './card_outlier_boxplot.jpg',
+            title: '⚖️ 1コマ図解：外れ値に引っ張られる平均 vs 動かない中央値',
+            caption: '右端の巨大おにぎり（外れ値）で平均（黄玉）は右へ飛ぶけど、支点のハムスター（中央値）はびくともしないよ！'
+        },
+        svg: `<div class="mock-vis-wrap" data-lab="outlier">
+        <div class="mock-vis-cap">📊 図4：外れ値1点の混入による回帰直線への影響（目盛り付き散布図）</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 156" role="img" aria-label="外れ値1点で回帰直線が引っ張られる散布図">
+                <rect x="0" y="0" width="560" height="156" rx="6" fill="#0B152B"/>
+                ${[20,40,60,80,100].map(y => `<line x1="48" y1="${130 - y}" x2="526" y2="${130 - y}" stroke="#1E293B" stroke-width="1"/><text x="42" y="${134 - y}" fill="#64748B" font-size="9" text-anchor="end">${y}</text>`).join('')}
+                <line x1="48" y1="130" x2="526" y2="130" stroke="#64748B" stroke-width="1.6"/>
+                <line x1="48" y1="22" x2="48" y2="130" stroke="#64748B" stroke-width="1.6"/>
+                ${[0,20,40,60,80,100].map(x => `<text x="${48 + x * 4.6}" y="144" fill="#64748B" font-size="9" text-anchor="middle">${x}</text>`).join('')}
+                <line x1="60" y1="108" x2="270" y2="66" stroke="#34D399" stroke-width="2.2" stroke-dasharray="5 3"/>
+                <text x="272" y="64" fill="#86EFAC" font-size="9.5" font-weight="bold">外れ値なし</text>
+                <line x1="60" y1="106" x2="495" y2="34" stroke="#F43F5E" stroke-width="2.6"/>
+                <circle cx="94" cy="99" r="5" fill="#38BDF8"/><circle cx="136" cy="90" r="5" fill="#38BDF8"/>
+                <circle cx="178" cy="84" r="5" fill="#38BDF8"/><circle cx="220" cy="76" r="5" fill="#38BDF8"/>
+                <circle cx="484" cy="36" r="8.5" fill="#EF4444" stroke="#FEF08A" stroke-width="2" data-focus="1"/>
+                <text x="470" y="59" fill="#FCA5A5" font-size="10.5" font-weight="bold" text-anchor="end">← 外れ値1点に傾きが大きく歪む！</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['回帰直線の傾きが逆転しうる', '相関係数は絶対に変化しない', '平均値は外れ値の影響ゼロ！', '全データは必ず直線上に乗る'],
         ans: 0, exp: '外れ値を放置すると回帰直線の傾きの大きさや正負が歪むため、適切な根拠で外れ値を確認します。',
         elimReasons: {
@@ -239,7 +298,36 @@ const quizDataRaw = [
     {
         title: 'Q5. 外挿の限界（2025プレ模試型）',
         text: '図の作成範囲（<code>10〜40</code>）から大きく離れた <code>x = 120</code> を回帰式で予測する際の問題点はどれか。',
-        svg: '<svg viewBox="0 0 380 52" width="100%" style="max-width:380px;"><rect x="30" y="14" width="140" height="24" fill="#065F46" stroke="#34D399"/><text x="100" y="30" fill="#A7F3D0" font-size="9" text-anchor="middle">作成範囲 10〜40</text><text x="275" y="30" fill="#FCA5A5" font-size="10" text-anchor="middle">x = 120 (範囲外・外挿)</text></svg>',
+        guideHint: '観測範囲（10〜40）の外側では同じ傾向が続かなくなり、予測精度が落ちやすいよ！',
+        miniLab: { type: 'extrapolation' },
+        conceptCard: {
+            img: './card_extrapolation.jpg',
+            title: '🛤️ 1コマ図解：定規で真っ直ぐ延ばす「外挿の罠」',
+            caption: '観測できた範囲の直線をそのまま先まで延ばしても、実際の線路（データ）は途中で曲がったり飽和したりするよ！'
+        },
+        svg: `<div class="mock-vis-wrap" data-lab="extrapolation">
+        <div class="mock-vis-cap">📊 図5：観測データ（10〜40）と外挿予測（x = 120）の目盛り付き散布図</div>
+        <div class="mock-vis-svg-box">
+            <svg viewBox="0 0 560 158" role="img" aria-label="目盛り付き散布図における内挿範囲10から40と外挿x=120の比較">
+                <rect x="0" y="0" width="560" height="158" rx="6" fill="#0B152B"/>
+                <rect x="86" y="18" width="118" height="114" fill="rgba(16,185,129,0.14)"/>
+                <rect x="204" y="18" width="322" height="114" fill="rgba(239,68,68,0.11)" data-focus="1"/>
+                ${[20,40,60,80,100].map(y => `<line x1="48" y1="${132 - y}" x2="526" y2="${132 - y}" stroke="#1E293B" stroke-width="1"/><text x="42" y="${136 - y}" fill="#64748B" font-size="9" text-anchor="end">${y}</text>`).join('')}
+                ${[0,20,40,60,80,100,120].map(x => `<line x1="${48 + x * 3.9}" y1="18" x2="${48 + x * 3.9}" y2="132" stroke="#1E293B" stroke-width="1"/><text x="${48 + x * 3.9}" y="146" fill="#94A3B8" font-size="9" text-anchor="middle">${x}</text>`).join('')}
+                <line x1="48" y1="132" x2="526" y2="132" stroke="#64748B" stroke-width="1.6"/>
+                <line x1="48" y1="18" x2="48" y2="132" stroke="#64748B" stroke-width="1.6"/>
+                <line x1="204" y1="18" x2="204" y2="132" stroke="#FACC15" stroke-width="2" stroke-dasharray="4 3"/>
+                <line x1="87" y1="112" x2="204" y2="88" stroke="#34D399" stroke-width="2.6"/>
+                <line x1="204" y1="88" x2="516" y2="24" stroke="#FB7185" stroke-width="2.4" stroke-dasharray="6 4"/>
+                <circle cx="94" cy="109" r="4.5" fill="#38BDF8"/><circle cx="122" cy="105" r="4.5" fill="#38BDF8"/>
+                <circle cx="148" cy="98" r="4.5" fill="#38BDF8"/><circle cx="174" cy="96" r="4.5" fill="#38BDF8"/><circle cx="198" cy="87" r="4.5" fill="#38BDF8"/>
+                <circle cx="516" cy="24" r="6" fill="none" stroke="#FEF08A" stroke-width="2"/>
+                <text x="145" y="33" fill="#86EFAC" font-size="10" font-weight="bold" text-anchor="middle">観測範囲 10〜40</text>
+                <text x="365" y="33" fill="#FCA5A5" font-size="10.5" font-weight="bold" text-anchor="middle">観測外エリア（外挿：x = 120 の予測は危険？）</text>
+                <text x="512" y="48" fill="#FEF08A" font-size="9.5" font-weight="bold" text-anchor="end">点線延長</text>
+            </svg>
+        </div>
+    </div>`,
         opts: ['必ず実測値と完全に一致する', '予想外の値で精度が落ちやすい', '残差の二乗和が必ずゼロになる', '中央値も自動的に計算不可になる'],
         ans: 1, exp: 'データの作成範囲を大きく離れた領域での予測（外挿）は、同じ直線傾向が続かず大きく外れる危険があります。',
         elimReasons: {
@@ -251,7 +339,37 @@ const quizDataRaw = [
     {
         title: 'Q6. 相関関係と因果関係（2026年6月進研模試型）',
         text: '図のように「AとBの相関係数が -0.52」と分かっただけで断定できないものはどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><rect x="24" y="12" width="100" height="30" rx="5" fill="#1E293B" stroke="#38BDF8"/><text x="74" y="31" fill="#93C5FD" font-size="10" text-anchor="middle">変数 A</text><text x="190" y="31" fill="#FACC15" font-size="11" text-anchor="middle">r = -0.52 (?)</text><rect x="256" y="12" width="100" height="30" rx="5" fill="#1E293B" stroke="#38BDF8"/><text x="306" y="31" fill="#93C5FD" font-size="10" text-anchor="middle">変数 B</text></svg>',
+        guideHint: '相関関係が分かっただけでは「因果関係（Aを変えればBが変わる）」は絶対に断定できないよ！',
+        conceptCard: {
+            img: './card_corr_causation.jpg',
+            title: '☀️ 1コマ図解：アイスと水難事故は「第三の要因（気温）」が原因！',
+            caption: '2つの数字が一緒に動いても因果関係とは限らない！後ろの巨大な太陽（交絡因子）を見落とさないでね！'
+        },
+        svg: `<div class="mock-vis-wrap">
+        <div class="mock-vis-cap">📊 図6：r = -0.52 の散布図 ＆ 表6：「言える vs 言えない」整理表</div>
+        <div class="mock-vis-dual">
+            <div class="mock-vis-svg-box">
+                <svg viewBox="0 0 280 120" role="img" aria-label="相関係数-0.52の右下がり散布図">
+                    <rect x="0" y="0" width="280" height="120" rx="6" fill="#0B152B"/>
+                    <line x1="34" y1="100" x2="262" y2="100" stroke="#64748B" stroke-width="1.5"/>
+                    <line x1="34" y1="14" x2="34" y2="100" stroke="#64748B" stroke-width="1.5"/>
+                    <line x1="46" y1="30" x2="250" y2="86" stroke="#FACC15" stroke-width="1.8" stroke-dasharray="4 3"/>
+                    ${[[56,28],[74,48],[92,36],[112,62],[128,44],[150,70],[166,52],[184,78],[204,64],[222,88],[242,74]].map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="4" fill="#38BDF8"/>`).join('')}
+                    <text x="150" y="114" fill="#94A3B8" font-size="9.5" text-anchor="middle">値 A（r = -0.52：ゆるい右下がり）</text>
+                </svg>
+            </div>
+            <div class="mock-tbl-box">
+                <div class="mock-tbl-head">表6：判断できること／できないこと</div>
+                <table class="mock-tbl">
+                    <thead><tr><th>分類</th><th>判断内容</th></tr></thead>
+                    <tbody>
+                        <tr><td class="ok-mark"><strong>言える ○</strong></td><td>負の相関・右下がり傾向</td></tr>
+                        <tr><td class="ng-mark"><strong>言えない ×</strong></td><td class="q-blank" data-reveal="Aが原因でBが結果（因果性）" data-focus="1">［ ？ ］</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>`,
         opts: ['負の相関関係が存在すること', 'Aを減らせばBが上がる因果性', '散布図が右下がりの傾向な事', 'AとBの間に関係がある可能性'],
         ans: 1, exp: '相関関係から「一方が原因で他方が結果」という因果関係は断定できません（第三の要因や逆因果を検証する必要があります）。',
         elimReasons: {
